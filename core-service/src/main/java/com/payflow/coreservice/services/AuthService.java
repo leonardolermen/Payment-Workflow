@@ -38,6 +38,9 @@ public class AuthService {
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
     /**
      * Registers a new user.
      *
@@ -79,5 +82,10 @@ public class AuthService {
         String token = jwtService.generateToken(userDetails);
 
         return AuthResponseFactory.fromUserAndToken(user, token, 86400);
+    }
+
+    public void logout(String token){
+        String userEmail = jwtService.extractUsername(token);
+        tokenBlacklistService.revokeToken(token, userEmail);
     }
 }
