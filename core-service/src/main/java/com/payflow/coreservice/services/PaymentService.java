@@ -5,6 +5,7 @@ import com.payflow.commons.dto.fraud.FraudAnalysisResponse;
 import com.payflow.commons.dto.payment.PaymentRequest;
 import com.payflow.commons.dto.payment.PaymentResponse;
 import com.payflow.commons.enums.payment.Enum_Payment;
+import com.payflow.commons.enums.user.User_Status;
 import com.payflow.coreservice.builder.AnalysisRequestBuilder;
 import com.payflow.coreservice.client.AntiFraudClient;
 import com.payflow.coreservice.dto.factory.PaymentResponseFactory;
@@ -95,7 +96,15 @@ public class PaymentService {
         User payer = findUser(request.getPayerId());
         User payee = findUser(request.getPayeeId());
 
-        // 3. Regras de negócio
+        // 3. Validar status do usuário KYC
+        if (payer.getStatus() != User_Status.ACTIVE) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    String.format("Usuário não pode realizar transações. Status atual: %s. Aguarde aprovação do KYC.", payer.getStatus())
+            );
+        }
+
+        // 4. Regras de negócio
         if (request.getPayerId().equals(request.getPayeeId())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Transferência inválida");

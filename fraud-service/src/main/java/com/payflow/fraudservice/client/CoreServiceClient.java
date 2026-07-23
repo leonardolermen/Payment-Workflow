@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -25,4 +27,7 @@ public interface CoreServiceClient {
 
     @GetMapping("/users/{userId}/recent-transactions")
     Integer getRecentTransationCount(@PathVariable UUID userId, @RequestParam String period);
+
+    @GetMapping("/users")
+    List<UserResponse> getAllUsers();
 }
