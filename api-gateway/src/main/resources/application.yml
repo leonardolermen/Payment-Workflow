@@ -15,35 +15,36 @@ spring:
         - id: core-auth
           uri: http://localhost:8081
           predicates:
-            - Path=/api/core/auth/**
+            - Path=/auth/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=0
 
-        # ─── core-service (protegido) ─────────────────────────────────────────
-        # /api/core/payments/** → core-service /payments/**
-        # /api/core/users/**    → core-service /users/**
-        # /api/core/api/**      → core-service /api/** (manual-review, history)
-        - id: core-service
+        # ─── Rotas protegidas (requer JWT) ───────────────────────────────────────
+        - id: payments
           uri: http://localhost:8081
           predicates:
-            - Path=/api/core/**
+            - Path=/payments/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=0
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 20
                 redis-rate-limiter.burstCapacity: 40
                 key-resolver: "#{@ipKeyResolver}"
 
-        # ─── fraud-service (protegido) ────────────────────────────────────────
-        # /api/fraud/analyze        → fraud-service /fraud/analyze
-        # /api/fraud/analysis/{id}  → fraud-service /fraud/analysis/{id}
-        - id: fraud-service
-          uri: http://localhost:8082
+        - id: users
+          uri: http://localhost:8081
           predicates:
-            - Path=/api/fraud/**
+            - Path=/users/**
           filters:
-            - StripPrefix=1
+            - StripPrefix=0
+
+        - id: history
+          uri: http://localhost:8081
+          predicates:
+            - Path=/history/**
+          filters:
+            - RewritePath=/history/(?<segment>.*), /api/history/${segment}
 
       globalcors:
         cors-configurations:
@@ -64,7 +65,7 @@ internal-api:
 # ─── Rotas públicas (sem JWT) — lista usada pelo JwtAuthenticationFilter ─────
 gateway:
   public-paths:
-    - /api/core/auth/**
+    - /auth/**
 
 # ─── Logging ─────────────────────────────────────────────────────────────────
 logging:
