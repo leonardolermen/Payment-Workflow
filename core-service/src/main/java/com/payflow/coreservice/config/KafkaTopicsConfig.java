@@ -61,4 +61,20 @@ public class KafkaTopicsConfig {
         return TopicBuilder.name("payflow.manual.decision.dlq")
                 .partitions(3).replicas(1).build();
     }
+
+    @Bean
+    public NewTopic userCreatedTopic() {
+        return TopicBuilder.name("payflow.user.created")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
+    public NewTopic userKycResultTopic() {
+        return TopicBuilder.name("payflow.user.kyc.result")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
 }
