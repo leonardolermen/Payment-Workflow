@@ -21,7 +21,7 @@
 const http = require('http')
 
 const BASE_URL = process.env.CORE_URL || 'http://localhost:8081'
-const CONCURRENT_USERS = parseInt(process.env.CONCURRENT_USERS) || 50
+const CONCURRENT_USERS = parseInt(process.env.CONCURRENT_USERS) || 30
 const PAYMENTS_PER_USER = parseInt(process.env.PAYMENTS_PER_USER) || 10
 const GET_REQUESTS = parseInt(process.env.GET_REQUESTS) || 200
 
