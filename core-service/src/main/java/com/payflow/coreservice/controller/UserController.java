@@ -6,6 +6,7 @@ import com.payflow.coreservice.services.UserService;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -26,6 +27,14 @@ public class UserController {
     }
 
     // =========================
+    // GET /users
+    // =========================
+    @GetMapping
+    public List<UserResponse> getAllUsers() {
+        return userService.getAllUsers();
+    }
+
+    // =========================
     // GET /users/{id}
     // =========================
     @GetMapping("/{id}")
@@ -40,5 +49,13 @@ public class UserController {
     public UserResponse updateBalance(@PathVariable UUID id,
                                       @RequestParam BigDecimal amount) {
         return userService.updateBalance(id, amount);
+    }
+
+    // =========================
+    // GET /users/{id}/kyc-status
+    // =========================
+    @GetMapping("/{id}/kyc-status")
+    public UserResponse getKycStatus(@PathVariable UUID id) {
+        return userService.readUserById(id);
     }
 }

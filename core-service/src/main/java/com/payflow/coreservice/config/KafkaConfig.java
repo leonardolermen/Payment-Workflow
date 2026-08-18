@@ -2,6 +2,7 @@ package com.payflow.coreservice.config;
 
 import com.payflow.commons.dto.alert.ManualReviewDecision;
 import com.payflow.commons.dto.alert.PaymentAlertEvent;
+import com.payflow.commons.dto.user.UserKycResultEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -91,6 +92,31 @@ public class KafkaConfig {
         ConcurrentKafkaListenerContainerFactory<String, ManualReviewDecision> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(manualDecisionConsumerFactory());
+        factory.setCommonErrorHandler(errorHandler);
+        return factory;
+    }
+
+    // ─── UserKycResultEvent consumer ───────────────────────────────────────────
+
+    @Bean
+    public ConsumerFactory<String, UserKycResultEvent> userKycResultConsumerFactory() {
+        JsonDeserializer<UserKycResultEvent> deserializer = new JsonDeserializer<>(UserKycResultEvent.class);
+        deserializer.setRemoveTypeHeaders(true);
+        deserializer.addTrustedPackages("com.payflow.commons.dto");
+
+        return new DefaultKafkaConsumerFactory<>(
+                baseConsumerProps("user-kyc-result-group"),
+                new StringDeserializer(),
+                new ErrorHandlingDeserializer<>(deserializer)
+        );
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, UserKycResultEvent> userKycResultListenerContainerFactory(
+            DefaultErrorHandler errorHandler) {
+        ConcurrentKafkaListenerContainerFactory<String, UserKycResultEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(userKycResultConsumerFactory());
         factory.setCommonErrorHandler(errorHandler);
         return factory;
     }
